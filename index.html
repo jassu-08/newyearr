@@ -1,0 +1,645 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAYER 01 — BAUTII</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --black: #10090d;
+  --crimson: #5b0015;
+  --red: #e3264d;
+  --ivory: #f5eee5;
+  --muted: #a88e98;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--ivory);
+  font-family: 'Space Mono', monospace;
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: .13;
+  background: repeating-linear-gradient(
+    transparent 0px, transparent 3px,
+    rgba(255,255,255,.08) 4px
+  );
+}
+
+#particles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.screen {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  width: 100%;
+  padding: 35px 22px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.screen.active {
+  display: flex;
+  animation: enter .65s ease both;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pixel {
+  font-family: 'Press Start 2P', monospace;
+  line-height: 1.8;
+}
+
+.terminal {
+  color: var(--red);
+  font-family: 'VT323', monospace;
+  font-size: 23px;
+  letter-spacing: 2px;
+}
+
+h1 {
+  font-size: clamp(22px, 5vw, 43px);
+  color: var(--ivory);
+  text-shadow: 0 0 18px rgba(227,38,77,.5);
+  max-width: 850px;
+}
+
+p {
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+button {
+  border: 1px solid var(--red);
+  color: var(--ivory);
+  background: rgba(91,0,21,.35);
+  padding: 16px 23px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  line-height: 1.8;
+  cursor: pointer;
+  transition: .25s;
+  margin: 10px;
+  box-shadow: 0 0 12px rgba(227,38,77,.1);
+}
+
+button:hover {
+  background: var(--red);
+  color: white;
+  box-shadow: 0 0 25px rgba(227,38,77,.55);
+  transform: translateY(-3px);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 4px;
+}
+
+.small {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.blink {
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Original pixel companion motif */
+.companion {
+  position: relative;
+  width: 100px;
+  height: 110px;
+  margin: 25px auto;
+  animation: float 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 13px rgba(227,38,77,.4));
+}
+
+.companion .head {
+  position: absolute;
+  width: 65px;
+  height: 55px;
+  left: 18px;
+  top: 20px;
+  background: var(--ivory);
+  border: 5px solid var(--red);
+  box-shadow: inset 0 -8px #c9b9b2;
+}
+
+.companion .ear {
+  position: absolute;
+  top: 3px;
+  width: 20px;
+  height: 25px;
+  background: var(--ivory);
+  border: 4px solid var(--red);
+}
+
+.companion .ear.left { left: 18px; }
+.companion .ear.right { right: 18px; }
+
+.companion .eye {
+  position: absolute;
+  top: 40px;
+  width: 6px;
+  height: 8px;
+  background: var(--black);
+}
+
+.companion .eye.left { left: 34px; }
+.companion .eye.right { right: 34px; }
+
+.companion .scarf {
+  position: absolute;
+  top: 76px;
+  left: 13px;
+  width: 75px;
+  height: 12px;
+  background: var(--red);
+  box-shadow: 0 8px var(--crimson);
+}
+
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+
+.divider {
+  width: 150px;
+  height: 2px;
+  background: var(--red);
+  margin: 25px auto;
+  box-shadow: 0 0 12px var(--red);
+}
+
+/* Countdown */
+.timer {
+  display: flex;
+  gap: clamp(8px, 3vw, 25px);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 30px 0;
+}
+
+.time-box {
+  min-width: 75px;
+  border: 1px solid var(--red);
+  padding: 15px 12px;
+  background: rgba(91,0,21,.2);
+  box-shadow: 0 0 16px rgba(227,38,77,.1);
+}
+
+.time-box strong {
+  display: block;
+  font-family: 'VT323', monospace;
+  font-size: 42px;
+  color: var(--red);
+}
+
+.time-box span {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* Letter */
+.letter {
+  max-width: 650px;
+  width: 100%;
+  background: var(--ivory);
+  color: var(--black);
+  padding: clamp(22px, 5vw, 45px);
+  border: 4px solid var(--red);
+  box-shadow: 10px 10px 0 var(--crimson);
+  text-align: left;
+  margin: 20px 0;
+}
+
+.letter h2 {
+  color: var(--crimson);
+  font-family: 'VT323', monospace;
+  font-size: 35px;
+}
+
+.letter textarea {
+  width: 100%;
+  min-height: 260px;
+  resize: vertical;
+  border: none;
+  border-top: 1px dashed var(--crimson);
+  background: transparent;
+  padding: 20px 0;
+  color: #28141b;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  line-height: 2;
+  outline: none;
+}
+
+.letter textarea::placeholder {
+  color: #947c82;
+}
+
+/* Celebration */
+#fireworks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.achievement {
+  border: 1px solid var(--red);
+  padding: 17px;
+  margin: 20px 0;
+  color: var(--red);
+  font-size: 11px;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  to { box-shadow: 0 0 25px rgba(227,38,77,.45); }
+}
+
+.progress {
+  width: min(320px, 80%);
+  height: 8px;
+  background: #302027;
+  margin: 20px auto;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+  animation: load 2s forwards;
+}
+
+@keyframes load { to { width: 100%; } }
+
+footer {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #80616c;
+  font-size: 9px;
+  z-index: 5;
+}
+
+@media(max-width: 500px) {
+  .pixel { font-size: 9px; }
+  button { font-size: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<canvas id="fireworks"></canvas>
+
+<!-- PAGE 1 -->
+<section class="screen active" id="page1">
+  <div class="terminal">SYSTEM BOOTING... PLAYER DETECTED</div>
+
+  <div class="companion" aria-label="Original pixel companion">
+    <div class="ear left"></div>
+    <div class="ear right"></div>
+    <div class="head"></div>
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div class="scarf"></div>
+  </div>
+
+  <div class="terminal">PLAYER 01 // BAUTII</div>
+
+  <h1 class="pixel">WELCOME TO MY LITTLE BAUTII</h1>
+
+  <div class="divider"></div>
+
+  <p>well, look who made it here.</p>
+
+  <div class="progress"><div class="progress-fill"></div></div>
+
+  <p class="small blink">A NEW ADVENTURE AWAITS...</p>
+
+  <button onclick="goTo(2)">LET'S GET INTO IT →</button>
+</section>
+
+<!-- PAGE 2 -->
+<section class="screen" id="page2">
+  <div class="terminal">MISSION 01 // TIME TRAVEL INITIATED</div>
+
+  <h1 class="pixel">TICK. TOCK.</h1>
+
+  <p>Something is about to begin.</p>
+
+  <div class="timer">
+    <div class="time-box">
+      <strong id="days">00</strong><span>DAYS</span>
+    </div>
+    <div class="time-box">
+      <strong id="hours">00</strong><span>HOURS</span>
+    </div>
+    <div class="time-box">
+      <strong id="minutes">00</strong><span>MINUTES</span>
+    </div>
+    <div class="time-box">
+      <strong id="seconds">00</strong><span>SECONDS</span>
+    </div>
+  </div>
+
+  <div class="terminal">LOCATION: ARGENTINA // UTC -03:00</div>
+
+  <p class="small">WAITING FOR THE NEXT LEVEL...</p>
+
+  <button onclick="goTo(3)">SKIP TO CELEBRATION →</button>
+</section>
+
+<!-- PAGE 3 -->
+<section class="screen" id="page3">
+  <div class="terminal">ACHIEVEMENT UNLOCKED</div>
+
+  <div class="achievement pixel">
+    ★ YEAR 2027 UNLOCKED ★
+  </div>
+
+  <h1 class="pixel">HAPPY NEW YEAR, BAUTII!</h1>
+
+  <div class="companion">
+    <div class="ear left"></div>
+    <div class="ear right"></div>
+    <div class="head"></div>
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div class="scarf"></div>
+  </div>
+
+  <p>A new year. A new chapter.<br>And I'm glad you're in mine.</p>
+
+  <p class="terminal">MISSION STATUS: SUCCESSFUL</p>
+
+  <button onclick="goTo(4)">CONTINUE →</button>
+</section>
+
+<!-- PAGE 4 -->
+<section class="screen" id="page4">
+  <div class="terminal">PERSONAL MESSAGE // OPENED</div>
+
+  <h1 class="pixel">OKAY, A LITTLE SERIOUS NOW.</h1>
+
+  <div class="letter">
+    <h2>Dear Bautii,</h2>
+    <textarea id="letterText"
+      placeholder="Write your letter here...&#10;&#10;Take your time. This space is yours."></textarea>
+    <p style="text-align:right;color:#5b0015">
+      — from someone who is glad you're here.
+    </p>
+  </div>
+
+  <button onclick="goTo(5)">ONE LAST THING →</button>
+</section>
+
+<!-- PAGE 5 -->
+<section class="screen" id="page5">
+  <div class="terminal">MISSION COMPLETE // GAME SAVED</div>
+
+  <div class="achievement pixel">
+    ★ ACHIEVEMENT UNLOCKED ★
+  </div>
+
+  <h1 class="pixel">SAME CHAOS, NEW YEAR.</h1>
+
+  <div class="divider"></div>
+
+  <p style="font-size:18px">
+    Here's to another year of us.
+  </p>
+
+  <div class="companion">
+    <div class="ear left"></div>
+    <div class="ear right"></div>
+    <div class="head"></div>
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div class="scarf"></div>
+  </div>
+
+  <p class="terminal">PLAYER 01: BAUTII</p>
+  <p class="small">THANK YOU FOR PLAYING.</p>
+
+  <button onclick="goTo(1)">PLAY AGAIN ↻</button>
+</section>
+
+<footer>PLAYER 01 // BAUTII — SAVE YOUR PROGRESS.</footer>
+
+<script>
+// --------------------------------
+// PAGE NAVIGATION
+// --------------------------------
+
+let currentPage = 1;
+
+function goTo(page) {
+  document.querySelectorAll('.screen').forEach(screen => {
+    screen.classList.remove('active');
+  });
+
+  document.getElementById('page' + page).classList.add('active');
+  currentPage = page;
+
+  if (page === 3) startFireworks();
+  else stopFireworks();
+
+  if (page === 1) {
+    document.querySelector('.progress-fill').style.animation = 'none';
+    void document.querySelector('.progress-fill').offsetWidth;
+    document.querySelector('.progress-fill').style.animation = 'load 2s forwards';
+  }
+}
+
+// --------------------------------
+// ARGENTINA COUNTDOWN
+// --------------------------------
+
+const targetDate = new Date('2027-01-01T00:00:00-03:00').getTime();
+
+function updateCountdown() {
+  const now = Date.now();
+  const difference = targetDate - now;
+
+  if (difference <= 0) {
+    document.getElementById('days').textContent = '00';
+    document.getElementById('hours').textContent = '00';
+    document.getElementById('minutes').textContent = '00';
+    document.getElementById('seconds').textContent = '00';
+    return;
+  }
+
+  const days = Math.floor(difference / 86400000);
+  const hours = Math.floor((difference % 86400000) / 3600000);
+  const minutes = Math.floor((difference % 3600000) / 60000);
+  const seconds = Math.floor((difference % 60000) / 1000);
+
+  document.getElementById('days').textContent = String(days).padStart(2, '0');
+  document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// --------------------------------
+// BACKGROUND PARTICLES
+// --------------------------------
+
+const particleCanvas = document.getElementById('particles');
+const pctx = particleCanvas.getContext('2d');
+
+let particles = [];
+
+function resizeParticles() {
+  particleCanvas.width = window.innerWidth;
+  particleCanvas.height = window.innerHeight;
+
+  particles = Array.from({ length: 65 }, () => ({
+    x: Math.random() * particleCanvas.width,
+    y: Math.random() * particleCanvas.height,
+    size: Math.random() * 2 + 0.5,
+    speed: Math.random() * 0.5 + 0.15,
+    alpha: Math.random() * 0.7 + 0.2
+  }));
+}
+
+function animateParticles() {
+  pctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+
+  particles.forEach(p => {
+    p.y -= p.speed;
+    if (p.y < 0) {
+      p.y = particleCanvas.height;
+      p.x = Math.random() * particleCanvas.width;
+    }
+
+    pctx.fillStyle = `rgba(227,38,77,${p.alpha})`;
+    pctx.fillRect(p.x, p.y, p.size * 2, p.size * 2);
+  });
+
+  requestAnimationFrame(animateParticles);
+}
+
+resizeParticles();
+animateParticles();
+
+window.addEventListener('resize', resizeParticles);
+
+// --------------------------------
+// FIREWORKS
+// --------------------------------
+
+const fireCanvas = document.getElementById('fireworks');
+const fctx = fireCanvas.getContext('2d');
+
+let fireworks = [];
+let fireInterval = null;
+let fireRunning = false;
+
+function resizeFireworks() {
+  fireCanvas.width = window.innerWidth;
+  fireCanvas.height = window.innerHeight;
+}
+
+resizeFireworks();
+window.addEventListener('resize', resizeFireworks);
+
+function createFirework() {
+  const x = Math.random() * fireCanvas.width;
+  const y = Math.random() * fireCanvas.height * 0.65;
+  const colors = ['#e3264d', '#f5eee5', '#ff6682'];
+
+  for (let i = 0; i < 35; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 3 + 1;
+
+    fireworks.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+}
+
+function animateFireworks() {
+  if (!fireRunning) return;
+
+  fctx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+
+  fireworks.forEach((particle, index) => {
+    particle.x += particle.vx;
+    particle.y += particle.vy;
+    particle.vy += 0.025;
+    particle.life -= 0.012;
+
+    fctx.globalAlpha = Math.max(0, particle.life);
+    fctx.fillStyle = particle.color;
+    fctx.fillRect(particle.x, particle.y, 3, 3);
+
+    if (particle.life <= 0) fireworks.splice(index, 1);
+  });
+
+  fctx.globalAlpha = 1;
+  requestAnimationFrame(animateFireworks);
+}
+
+function startFireworks() {
+  if (fireRunning) return;
+
+  fireRunning = true;
+  createFirework();
+  fireInterval = setInterval(createFirework, 900);
+  animateFireworks();
+}
+
+function stopFireworks() {
+  fireRunning = false;
+  clearInterval(fireInterval);
+  fireworks = [];
+  fctx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+}
+
+</script>
+</body>
+</html>
